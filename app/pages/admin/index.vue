@@ -10,9 +10,11 @@ const router = useRouter()
 const products = ref([])
 const categories = ref([])
 const busy = ref(false)
+const checkingAuth = ref(true)
 const message = ref('')
 const error = ref('')
 const selectedFile = ref(null)
+const fileInput = ref(null)
 const form = ref({ id: null, name: '', slug: '', description: '', price: '', category_id: '', image_key: '', available: true, attributes: {} })
 
 function slugify(value) {
@@ -22,12 +24,13 @@ function onName() { if (!form.value.id) form.value.slug = slugify(form.value.nam
 function selectFile(event) { selectedFile.value = event.target.files?.[0] || null }
 function edit(product) {
   form.value = { ...product, category_id: product.category_id || '', attributes: { ...(product.attributes || {}) } }
-  selectedFile.value = null; message.value = ''; error.value = ''
+  selectedFile.value = null; if (fileInput.value) fileInput.value.value = ''; message.value = ''; error.value = ''
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 function reset() {
   form.value = { id: null, name: '', slug: '', description: '', price: '', category_id: '', image_key: '', available: true, attributes: {} }
   selectedFile.value = null
+  if (fileInput.value) fileInput.value.value = ''
 }
 async function load() {
   const [p, c] = await Promise.all([
@@ -80,16 +83,24 @@ onMounted(async () => {
       await supabase.auth.signOut()
       return router.replace('/admin/login')
     }
+    checkingAuth.value = false
     await load()
-  } catch (e) { error.value = e.message }
+  } catch (e) { error.value = e.message; checkingAuth.value = false }
 })
 </script>
 
 <template>
   <section class="admin-container">
-    <div class="admin-heading"><div><span class="eyebrow">PANEL PRIVADO</span><h1>Administrar productos</h1></div><button class="button button-light" @click="logout">Cerrar sesión</button></div>
+    <div class="admin-heading">
+      <div><span class="eyebrow">PANEL PRIVADO</span><h1>Administrar productos</h1></div>
+      <div class="admin-actions">
+        <NuxtLink to="/" class="button button-light">← Ver tienda</NuxtLink>
+        <button class="button button-light" @click="logout">Cerrar sesión</button>
+      </div>
+    </div>
     <p v-if="message" class="notice success">{{ message }}</p><p v-if="error" class="notice error">{{ error }}</p>
-    <div class="admin-layout">
+    <p v-if="checkingAuth" class="notice">Verificando sesión...</p>
+    <div v-else class="admin-layout">
       <form class="admin-form" @submit.prevent="submit">
         <h2>{{ form.id ? 'Editar producto' : 'Nuevo producto' }}</h2>
         <label>Nombre<input v-model="form.name" @input="onName" required maxlength="100" /></label>
@@ -97,7 +108,7 @@ onMounted(async () => {
         <label>Descripción<textarea v-model="form.description" rows="3" maxlength="1000"></textarea></label>
         <label>Precio<input v-model="form.price" type="number" min="0" step="0.01" required /></label>
         <label>Categoría<select v-model="form.category_id"><option value="">Sin categoría</option><option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option></select></label>
-        <label>Fotografía<input type="file" accept="image/*" @change="selectFile" /><small class="muted">Se convertirá a WebP antes de subir. Máximo 15 MB de origen y 5 MB optimizada.</small></label>
+        <label>Fotografía<input ref="fileInput" type="file" accept="image/*" @change="selectFile" /><small class="muted">Se convertirá a WebP antes de subir. Máximo 15 MB de origen y 5 MB optimizada.</small></label>
         <img v-if="form.image_key && !selectedFile" :src="imageUrl(form.image_key)" class="admin-preview" alt="Imagen actual" />
         <fieldset v-if="config.productAttributes?.fields?.some(field => field.enabled)" class="attribute-fields">
           <legend>{{ config.productAttributes.title || 'Características' }}</legend>

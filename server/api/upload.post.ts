@@ -7,6 +7,12 @@ function isWebp(bytes: Uint8Array) {
 
 export default defineEventHandler(async (event) => {
   const { user, env } = await requireAdmin(event)
+  if (!env?.IMAGES) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'El almacenamiento R2 (binding IMAGES) no está disponible en este entorno. Usa npm run preview o Cloudflare Workers.'
+    })
+  }
   const contentType = (getHeader(event, 'content-type') || '').split(';')[0].trim().toLowerCase()
   if (contentType !== 'image/webp') throw createError({ statusCode: 415, statusMessage: 'Solo se aceptan imágenes WebP.' })
   const declaredLength = Number(getHeader(event, 'content-length') || 0)

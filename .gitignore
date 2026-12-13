@@ -7,3 +7,5 @@ node_modules/
 .env.*
 !.env.example
 .DS_Store
+mcp_config.json
+.agents/mcp_config.json

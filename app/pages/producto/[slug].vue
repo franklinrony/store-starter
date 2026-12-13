@@ -19,7 +19,9 @@ const { data: productData, error: productError } = await useAsyncData(
   () => $fetch(`/api/products/${encodeURIComponent(String(route.params.slug))}`)
 )
 product.value = productData.value
-if (productError.value) error.value = productError.value.message
+if (productError.value) {
+  error.value = productError.value.data?.statusMessage || productError.value.statusMessage || productError.value.message
+}
 useHead({
   title: () => product.value ? `${product.value.name} | ${config.business.name}` : config.business.name,
   meta: [{ name: 'description', content: () => product.value?.description || config.business.description }]
