@@ -2,12 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "store-starter",
   "compatibility_date": "2026-12-12",
+  "keep_vars": true,
   "observability": { "enabled": true },
   "r2_buckets": [
     { "binding": "IMAGES", "bucket_name": "store-starter-images" }
-  ],
-  "vars": {
-    "NUXT_PUBLIC_SUPABASE_URL": "https://eqfzjjyiitsuhyprxgjx.supabase.co",
-    "NUXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_hirGK-gdydlXcfo6mJE-RA_SNJBsJb_"
-  }
+  ]
 }

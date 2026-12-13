@@ -98,12 +98,12 @@ Nuxt sirve el catálogo, páginas de producto y panel administrativo usando las 
 
 ### 3.2 Configurar `wrangler.jsonc` y variables
 
-1. Editar `wrangler.jsonc` y confirmar que `r2_buckets[0].bucket_name` tenga el nombre real del bucket creado (por defecto viene `store-starter-images`; cambiarlo si elegiste otro nombre).
-2. Configurar estas variables en Cloudflare Workers > Settings > Variables and Secrets (o en `wrangler.jsonc` para pruebas):
+1. Editar `wrangler.jsonc` y confirmar que `r2_buckets[0].bucket_name` tenga el nombre real del bucket creado (por defecto viene `store-starter-images`; cambiarlo si elegiste otro nombre). No coloques tus URLs o claves de Supabase dentro de `wrangler.jsonc`: el archivo incluye `"keep_vars": true` para que cada despliegue respete las variables configuradas en el panel de Cloudflare.
+2. Configurar estas variables en **Cloudflare Workers > Settings > Variables and Secrets**:
    - `NUXT_PUBLIC_SUPABASE_URL`: URL del proyecto Supabase (usada tanto por el cliente Nuxt como por las rutas de servidor; mantiene compatibilidad con `SUPABASE_URL`).
    - `NUXT_PUBLIC_SUPABASE_ANON_KEY`: clave pública anon/publishable (usada tanto por el cliente Nuxt como por las rutas de servidor; mantiene compatibilidad con `SUPABASE_ANON_KEY`).
    - Nunca colocar aquí la clave `service_role`.
-3. Para desarrollo local con bindings R2, iniciar sesión con Wrangler (`npx wrangler login`) y usar `.dev.vars` (ignorado por Git) para las variables de entorno que necesite el Worker. No versionar `.dev.vars`.
+3. Para desarrollo local (`npm run dev` y `npm run preview`), usar `.env` o `.dev.vars` (ambos ignorados por Git). No versionar `.env` ni `.dev.vars`.
 
 El binding R2 `IMAGES` ya está declarado en `wrangler.jsonc` y apunta al bucket privado.
 
