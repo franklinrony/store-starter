@@ -1,0 +1,62 @@
+{
+  "business": {
+    "name": "Dulce Tentación",
+    "description": "Pasteles artesanales, cupcakes y postres para tus momentos especiales.",
+    "logo": "/logo.svg",
+    "currency": "USD",
+    "locale": "es-SV"
+  },
+  "hero": {
+    "enabled": true,
+    "eyebrow": "REPOSTERÍA ARTESANAL",
+    "title": "Un dulce momento comienza aquí",
+    "subtitle": "Elaboramos postres especiales para compartir, celebrar y crear recuerdos.",
+    "image": "/images/hero-bakery.webp",
+    "position": "center",
+    "overlay": 0.48,
+    "buttonText": "Explorar catálogo",
+    "textAlignment": "left"
+  },
+  "contact": {
+    "whatsapp": "",
+    "email": "",
+    "address": ""
+  },
+  "theme": {
+    "primary": "#96566b",
+    "secondary": "#f7e5df",
+    "background": "#fffaf6",
+    "text": "#342b2b",
+    "font": "Inter, system-ui, sans-serif"
+  },
+  "catalog": {
+    "title": "Nuestros productos",
+    "subtitle": "Descubre nuestra selección",
+    "showPrices": true,
+    "showCategories": true,
+    "productsPerPage": 12
+  },
+  "features": {
+    "productDetail": true,
+    "whatsappOrders": true
+  },
+  "productAttributes": {
+    "title": "Características del producto",
+    "fields": [
+      {
+        "key": "sabor",
+        "label": "Sabor",
+        "type": "text",
+        "placeholder": "Ej. Chocolate",
+        "enabled": true
+      },
+      {
+        "key": "porciones",
+        "label": "Porciones",
+        "type": "number",
+        "placeholder": "Ej. 12",
+        "enabled": true
+      }
+    ]
+  }
+}
