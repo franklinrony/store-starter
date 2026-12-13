@@ -27,6 +27,13 @@ export async function compressToWebp(file, { maxDimension = 1400, quality = 0.82
   return new File([blob], `${Date.now()}.webp`, { type: 'image/webp' })
 }
 
+function extractErrorMessage(result, fallback) {
+  if (typeof result?.statusMessage === 'string' && result.statusMessage) return result.statusMessage
+  if (typeof result?.message === 'string' && result.message) return result.message
+  if (typeof result?.error === 'string' && result.error) return result.error
+  return fallback
+}
+
 export async function uploadProductImage(file, supabase) {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session?.access_token) throw new Error('Inicia sesión para subir imágenes.')
@@ -37,7 +44,7 @@ export async function uploadProductImage(file, supabase) {
     body: webp
   })
   const result = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(result.error || 'No se pudo subir la imagen.')
+  if (!response.ok) throw new Error(extractErrorMessage(result, 'No se pudo subir la imagen.'))
   return result.key
 }
 
@@ -48,5 +55,6 @@ export async function deleteProductImage(key, supabase) {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${session?.access_token || ''}` }
   })
-  if (!response.ok) throw new Error('No se pudo eliminar la imagen.')
+  const result = await response.json().catch(() => ({}))
+  if (!response.ok) throw new Error(extractErrorMessage(result, 'No se pudo eliminar la imagen.'))
 }
