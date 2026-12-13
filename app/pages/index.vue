@@ -41,9 +41,13 @@ async function load() {
   }
 }
 
-const { data: initialCatalog } = await useAsyncData('store-catalog', () => $fetch('/api/catalog'))
-products.value = initialCatalog.value?.products || []
-categories.value = initialCatalog.value?.categories || []
+const { data: initialCatalog, error: initialError } = await useAsyncData('store-catalog', () => $fetch('/api/catalog'))
+if (initialError.value) {
+  error.value = initialError.value.data?.statusMessage || initialError.value.statusMessage || 'No se pudo cargar el catálogo.'
+} else {
+  products.value = initialCatalog.value?.products || []
+  categories.value = initialCatalog.value?.categories || []
+}
 loading.value = false
 </script>
 
