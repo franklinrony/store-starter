@@ -18,6 +18,7 @@ async function login() {
 
 <template>
   <section class="auth-card">
+    <NuxtLink to="/" class="back-link">← Volver a la tienda</NuxtLink>
     <span class="eyebrow">ADMINISTRACIÓN</span><h1>Iniciar sesión</h1><p class="muted">Acceso exclusivo para el administrador de la tienda.</p>
     <form @submit.prevent="login">
       <label>Correo electrónico<input v-model="email" type="email" autocomplete="username" required /></label>
