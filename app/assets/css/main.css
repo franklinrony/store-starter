@@ -20,3 +20,12 @@
 .product-attributes div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid #eee; }
 .product-attributes dt { font-weight: 600; text-transform: capitalize; }
 .product-attributes dd { margin: 0; text-align: right; }
+
+/* Contacto en footer y acciones en admin */
+.footer-brand, .footer-contact { display: grid; gap: 4px; }
+.footer-brand strong { color: var(--text); }
+.footer-contact { justify-items: end; text-align: right; }
+.footer-contact a:hover { color: var(--primary); }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.auth-card .back-link { display: block; width: fit-content; margin-bottom: 16px; }
+@media(max-width:700px){ .footer-contact { justify-items: start; text-align: left; } }
