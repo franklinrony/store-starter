@@ -35,7 +35,7 @@ useHead({
         <img v-if="config.business.logo" :src="config.business.logo" alt="" class="brand-logo" />
         <span>{{ config.business.name }}</span>
       </NuxtLink>
-      <nav><NuxtLink to="/">Catálogo</NuxtLink><NuxtLink to="/admin/login">Administrar</NuxtLink></nav>
+      <nav><NuxtLink to="/">Catálogo</NuxtLink><NuxtLink to="/admin">Administrar</NuxtLink></nav>
     </header>
     <main :class="{ 'admin-main': isAdmin }"><NuxtPage /></main>
     <footer v-if="!isAdmin" class="site-footer">
