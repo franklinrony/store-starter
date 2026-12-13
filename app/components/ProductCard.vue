@@ -10,7 +10,7 @@ const money = value => new Intl.NumberFormat(config.business.locale, {
 <template>
   <article class="product-card">
     <NuxtLink :to="`/producto/${product.slug}`" class="product-image-wrap">
-      <img v-if="product.image_key" :src="imageUrl(product.image_key)" :alt="product.name" loading="lazy" decoding="async" />
+      <img v-if="product.image_key" :src="imageUrl(product.image_key)" :alt="product.name" width="600" height="600" loading="lazy" decoding="async" />
       <div v-else class="image-placeholder">Sin fotografía</div>
     </NuxtLink>
     <div class="product-card-body">
