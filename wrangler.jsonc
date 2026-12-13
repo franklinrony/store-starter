@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-12",
   "observability": { "enabled": true },
   "r2_buckets": [
-    { "binding": "IMAGES", "bucket_name": "REPLACE_WITH_R2_BUCKET_NAME" }
+    { "binding": "IMAGES", "bucket_name": "store-starter-images" }
   ],
   "vars": {
     "NUXT_PUBLIC_SUPABASE_URL": "https://eqfzjjyiitsuhyprxgjx.supabase.co",
