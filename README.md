@@ -153,7 +153,7 @@ La comprobación WebP actual valida la firma del contenedor, no decodifica compl
 - El catálogo se obtiene desde `server/api/catalog.get.ts` durante el renderizado.
 - Cada producto tiene una ruta `/producto/:slug` con consulta SSR y metadatos propios.
 - El SSR genera HTML inicial con contenido, mejorando la disponibilidad del catálogo para rastreadores y previsualizaciones sociales.
-- La plantilla todavía debe ampliar SEO con sitemap, canonical, Open Graph y datos estructurados Product/Offer antes de una publicación comercial más exigente.
+- El catálogo y las fichas de producto incluyen `canonical`, Open Graph y datos estructurados JSON-LD (`Store` y `Product`/`Offer` con `additionalProperty` para atributos dinámicos). Como extensión futura puede añadirse `sitemap.xml` y `robots.txt`.
 
 ## 7. Personalización comercial
 

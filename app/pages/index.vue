@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useHead, useRequestURL } from '#imports'
 import config from '../config/business.config.json'
 import { getProducts, getCategories } from '../lib/products'
 const supabase = useSupabase()
@@ -49,6 +50,55 @@ if (initialError.value) {
   categories.value = initialCatalog.value?.categories || []
 }
 loading.value = false
+
+const requestUrl = useRequestURL()
+const origin = requestUrl.origin
+const toAbsoluteUrl = (path) => {
+  if (!path) return ''
+  if (/^https?:\/\//i.test(path)) return path
+  return `${origin}${path.startsWith('/') ? path : `/${path}`}`
+}
+
+const canonicalUrl = `${origin}/`
+const heroImagePath = config.hero?.enabled !== false ? config.hero?.image || '' : ''
+const socialImage = toAbsoluteUrl(heroImagePath || config.business.logo || '')
+
+const storeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Store',
+  name: config.business.name,
+  description: config.business.description,
+  url: canonicalUrl,
+  ...(config.business.logo ? { logo: toAbsoluteUrl(config.business.logo) } : {}),
+  ...(socialImage ? { image: socialImage } : {}),
+  ...(config.contact?.email ? { email: config.contact.email } : {}),
+  ...(config.contact?.whatsapp ? { telephone: config.contact.whatsapp } : {}),
+  ...(config.contact?.address
+    ? { address: { '@type': 'PostalAddress', streetAddress: config.contact.address } }
+    : {})
+}
+
+useHead({
+  link: [
+    { rel: 'canonical', href: canonicalUrl },
+    ...(heroImagePath ? [{ rel: 'preload', as: 'image', href: heroImagePath, fetchpriority: 'high' }] : [])
+  ],
+  meta: [
+    { property: 'og:type', content: 'website' },
+    { property: 'og:title', content: config.business.name },
+    { property: 'og:description', content: config.business.description },
+    { property: 'og:url', content: canonicalUrl },
+    ...(socialImage ? [{ property: 'og:image', content: socialImage }] : []),
+    { name: 'twitter:card', content: 'summary_large_image' }
+  ],
+  script: [
+    {
+      key: 'store-jsonld',
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify(storeJsonLd).replace(/</g, '\\u003c')
+    }
+  ]
+})
 </script>
 
 <template>
