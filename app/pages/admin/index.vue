@@ -10,6 +10,7 @@ const router = useRouter()
 const products = ref([])
 const categories = ref([])
 const busy = ref(false)
+const checkingAuth = ref(true)
 const message = ref('')
 const error = ref('')
 const selectedFile = ref(null)
@@ -82,8 +83,9 @@ onMounted(async () => {
       await supabase.auth.signOut()
       return router.replace('/admin/login')
     }
+    checkingAuth.value = false
     await load()
-  } catch (e) { error.value = e.message }
+  } catch (e) { error.value = e.message; checkingAuth.value = false }
 })
 </script>
 
@@ -97,7 +99,8 @@ onMounted(async () => {
       </div>
     </div>
     <p v-if="message" class="notice success">{{ message }}</p><p v-if="error" class="notice error">{{ error }}</p>
-    <div class="admin-layout">
+    <p v-if="checkingAuth" class="notice">Verificando sesión...</p>
+    <div v-else class="admin-layout">
       <form class="admin-form" @submit.prevent="submit">
         <h2>{{ form.id ? 'Editar producto' : 'Nuevo producto' }}</h2>
         <label>Nombre<input v-model="form.name" @input="onName" required maxlength="100" /></label>
