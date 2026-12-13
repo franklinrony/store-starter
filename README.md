@@ -86,14 +86,26 @@ Nuxt sirve el catálogo, páginas de producto y panel administrativo usando las 
 
 ## 3. Configurar R2 y Cloudflare Workers
 
-1. Crear un bucket R2, por ejemplo `store-starter-images`.
-2. Editar `wrangler.jsonc` y sustituir `REPLACE_WITH_R2_BUCKET_NAME` por el bucket de esa tienda.
-3. Configurar estas variables en `wrangler.jsonc` o en Cloudflare Workers > Settings > Variables and Secrets:
+### 3.1 Crear el bucket R2 desde cero (Free Tier)
+
+1. Entrar al panel de Cloudflare (`https://dash.cloudflare.com`) e iniciar sesión.
+2. En el menú lateral izquierdo, abrir **R2 Object Storage** (si es la primera vez, completar la activación de R2; Cloudflare solicita método de pago para verificación, pero incluye gratis **10 GB/mes** de almacenamiento, **1 millón** de operaciones Clase A, **10 millones** Clase B y **$0** de tráfico de salida mientras no se superen esos límites).
+3. Hacer clic en **Create bucket**.
+4. Escribir un nombre usando **solo letras minúsculas, números y guiones** (sin mayúsculas, espacios ni guiones bajos), por ejemplo `store-starter-images` o `mi-tienda-images`.
+5. Dejar la ubicación en **Automatic** y la clase de almacenamiento en **Standard** (requerida para el nivel gratuito).
+6. Hacer clic en **Create bucket**.
+7. **Importante (seguridad):** dejar el bucket **privado**; no habilitar el subdominio público `r2.dev`. La aplicación Nuxt servirá las imágenes de forma controlada en `/media/*`.
+
+### 3.2 Configurar `wrangler.jsonc` y variables
+
+1. Editar `wrangler.jsonc` y confirmar que `r2_buckets[0].bucket_name` tenga el nombre real del bucket creado (por defecto viene `store-starter-images`; cambiarlo si elegiste otro nombre).
+2. Configurar estas variables en Cloudflare Workers > Settings > Variables and Secrets (o en `wrangler.jsonc` para pruebas):
    - `NUXT_PUBLIC_SUPABASE_URL`: URL del proyecto Supabase (usada tanto por el cliente Nuxt como por las rutas de servidor; mantiene compatibilidad con `SUPABASE_URL`).
    - `NUXT_PUBLIC_SUPABASE_ANON_KEY`: clave pública anon/publishable (usada tanto por el cliente Nuxt como por las rutas de servidor; mantiene compatibilidad con `SUPABASE_ANON_KEY`).
-4. Para desarrollo local con bindings, iniciar sesión con Wrangler y usar `.dev.vars` (ignorado por Git) para las variables de entorno que necesite el Worker. Mantener el bucket de desarrollo configurado en Wrangler.
+   - Nunca colocar aquí la clave `service_role`.
+3. Para desarrollo local con bindings R2, iniciar sesión con Wrangler (`npx wrangler login`) y usar `.dev.vars` (ignorado por Git) para las variables de entorno que necesite el Worker. No versionar `.dev.vars`.
 
-El binding R2 `IMAGES` ya está declarado en `wrangler.jsonc`. El bucket permanece privado; no habilitar `r2.dev` para hacerlo público.
+El binding R2 `IMAGES` ya está declarado en `wrangler.jsonc` y apunta al bucket privado.
 
 ## 4. Desarrollo, previsualización y despliegue
 
@@ -108,9 +120,20 @@ npm run deploy
 - `npm run deploy`: compila y despliega el Worker.
 - `npm run cf-typegen`: genera tipos de bindings Wrangler.
 
-Para CI/CD, conectar el repositorio GitHub con Cloudflare Workers Builds o configurar un workflow que ejecute `npm ci` y `npm run deploy`. Configurar los valores y secretos en el entorno de despliegue; no versionar `.dev.vars`.
+### Despliegue automático con Cloudflare Workers Builds (recomendado para no técnicos)
 
-El dominio personalizado se configura en el Worker de Cloudflare. No se crea un proyecto Cloudflare Pages separado.
+No necesitas crear archivos de GitHub Actions manualmente; Cloudflare puede compilar y desplegar cada cambio de tu repositorio:
+
+1. En Cloudflare Dashboard ir a **Workers & Pages** → **Create** → **Workers** → **Import a repository** y conectar tu cuenta de GitHub.
+2. Seleccionar el repositorio de la tienda.
+3. En la configuración de compilación indicar:
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+4. En **Variables and Secrets** añadir `NUXT_PUBLIC_SUPABASE_URL` y `NUXT_PUBLIC_SUPABASE_ANON_KEY` (nunca usar `service_role`).
+5. Verificar que en **Bindings** aparezca el binding R2 `IMAGES` apuntando al bucket creado (Wrangler lo toma automáticamente de `wrangler.jsonc`).
+6. Guardar y desplegar; a partir de ahí, cada cambio en la rama principal volverá a publicar automáticamente la tienda.
+
+El dominio personalizado se configura directamente en el Worker de Cloudflare. No se crea un proyecto Cloudflare Pages separado.
 
 ## 5. Flujo de imágenes
 
