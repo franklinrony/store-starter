@@ -82,17 +82,15 @@ npm install
 npm run dev
 ```
 
-Nuxt sirve el catálogo, páginas de producto y panel administrativo. Las variables `NUXT_PUBLIC_*` son claves públicas para el cliente; nunca usar aquí `service_role`.
+Nuxt sirve el catálogo, páginas de producto y panel administrativo usando las variables de `.env`. Las variables `NUXT_PUBLIC_*` son claves públicas para el cliente; nunca usar aquí `service_role`. En `npm run dev` no está disponible el binding R2 (`IMAGES`), por lo que la subida y lectura de imágenes mediante `/api/upload` y `/media/*` requiere ejecutar `npm run preview` o desplegar en Cloudflare Workers.
 
 ## 3. Configurar R2 y Cloudflare Workers
 
 1. Crear un bucket R2, por ejemplo `store-starter-images`.
 2. Editar `wrangler.jsonc` y sustituir `REPLACE_WITH_R2_BUCKET_NAME` por el bucket de esa tienda.
 3. Configurar estas variables en `wrangler.jsonc` o en Cloudflare Workers > Settings > Variables and Secrets:
-   - `SUPABASE_URL`: URL del proyecto Supabase.
-   - `SUPABASE_ANON_KEY`: clave pública anon/publishable.
-   - `NUXT_PUBLIC_SUPABASE_URL`: misma URL, disponible para el cliente Nuxt.
-   - `NUXT_PUBLIC_SUPABASE_ANON_KEY`: misma clave pública, disponible para el cliente Nuxt.
+   - `NUXT_PUBLIC_SUPABASE_URL`: URL del proyecto Supabase (usada tanto por el cliente Nuxt como por las rutas de servidor; mantiene compatibilidad con `SUPABASE_URL`).
+   - `NUXT_PUBLIC_SUPABASE_ANON_KEY`: clave pública anon/publishable (usada tanto por el cliente Nuxt como por las rutas de servidor; mantiene compatibilidad con `SUPABASE_ANON_KEY`).
 4. Para desarrollo local con bindings, iniciar sesión con Wrangler y usar `.dev.vars` (ignorado por Git) para las variables de entorno que necesite el Worker. Mantener el bucket de desarrollo configurado en Wrangler.
 
 El binding R2 `IMAGES` ya está declarado en `wrangler.jsonc`. El bucket permanece privado; no habilitar `r2.dev` para hacerlo público.
