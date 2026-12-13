@@ -23,8 +23,19 @@ const hasContact = computed(() => Boolean(whatsappHref.value || config.contact?.
 const showFloatingWhatsapp = computed(() => !isAdmin.value && config.features?.whatsappOrders !== false && Boolean(whatsappHref.value))
 
 useHead({
+  htmlAttrs: { lang: config.business.locale || 'es' },
   title: config.business.name,
-  meta: [{ name: 'description', content: config.business.description }]
+  meta: [{ name: 'description', content: config.business.description }],
+  link: [
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+    {
+      rel: 'stylesheet',
+      href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+      media: 'print',
+      onload: "this.media='all'"
+    }
+  ]
 })
 </script>
 
@@ -32,7 +43,7 @@ useHead({
   <div class="app-shell" :style="style">
     <header v-if="!isAdmin" class="site-header">
       <NuxtLink to="/" class="brand">
-        <img v-if="config.business.logo" :src="config.business.logo" alt="" class="brand-logo" />
+        <img v-if="config.business.logo" :src="config.business.logo" alt="" class="brand-logo" width="36" height="36" />
         <span>{{ config.business.name }}</span>
       </NuxtLink>
       <nav><NuxtLink to="/">Catálogo</NuxtLink><NuxtLink to="/admin">Administrar</NuxtLink></nav>
